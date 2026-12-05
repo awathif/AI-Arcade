@@ -323,12 +323,16 @@ def read_calls(trace, offset):
         return rows, source.tell()
 
 
-def run_benchmark(settings, runs, limit, *, live, checkpoint=None, previous=(), previous_spend=Decimal(0)):
+def run_benchmark(settings, runs, limit, *, live, checkpoint=None, previous=(),
+                  previous_spend=Decimal(0), group=None):
     readings, issues = list(previous), []
     known_spend = previous_spend
     completed = {(item.game, item.variant, item.run) for item in readings}
     budget_stop = False
     plan = [(game, "baseline") for game in SCENARIOS] + [("mystery", "compact_history")]
+    if group:
+        plan = [(game, variant) for game, variant in plan
+                if group == (game if variant == "baseline" else "mystery-compact")]
 
     def save_progress():
         if checkpoint:
@@ -598,6 +602,8 @@ def main(argv=None):
     checkpoint_args = parser.add_mutually_exclusive_group()
     checkpoint_args.add_argument("--recover", type=Path, help="Export a saved checkpoint without calling any models")
     checkpoint_args.add_argument("--resume", type=Path, help="Keep completed samples and rerun only missing samples")
+    parser.add_argument("--group", choices=(*SCENARIOS, "mystery-compact"),
+                        help="Measure only this group and preserve previous samples when resuming")
     args = parser.parse_args(argv)
     if args.recover:
         try:
@@ -670,7 +676,7 @@ def main(argv=None):
     print(f"Run checkpoint: {checkpoint}", flush=True)
     readings, spend, issues = run_benchmark(
         settings, args.runs, limit, live=args.live, checkpoint=checkpoint,
-        previous=previous, previous_spend=previous_spend,
+        previous=previous, previous_spend=previous_spend, group=args.group,
     )
     path, complete = write_report(readings, settings, limit, spend, issues, live=args.live, requested=args.runs)
     print(f"{'Complete' if complete else 'Partial'} report: {path}")
