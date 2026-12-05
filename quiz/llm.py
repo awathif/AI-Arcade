@@ -158,6 +158,15 @@ def validate_quiz_model() -> str:
     return provider
 
 
+def prepare_live_model() -> None:
+    if validate_quiz_model() == "fake":
+        return
+    # Import and construct the adapter before reporting readiness. No model call is sent.
+    from quiz_agents.agent import _recorded_model
+
+    _recorded_model("question_writer")
+
+
 def configured_model() -> FakeModel | ADKModel:
     if validate_quiz_model() == "fake":
         return FakeModel()

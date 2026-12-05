@@ -269,7 +269,8 @@ def service(game, config, folder, remaining, *, live, compact):
         ARCADE_REPORT_REMAINING=str(remaining), ARCADE_REPORT_COMPACT_PROMPT="1" if compact else "0",
         MYSTERY_DB_PATH=str(folder / "mystery.sqlite3"), LANGSMITH_TRACING="false",
         LANGCHAIN_TRACING_V2="false", OTEL_SDK_DISABLED="true", CREWAI_DISABLE_TELEMETRY="true",
-        CREWAI_TRACING_ENABLED="false",
+        CREWAI_TRACING_ENABLED="false", LITELLM_LOCAL_MODEL_COST_MAP="True",
+        LITELLM_TELEMETRY="False",
     )
     module = "mystery.main:app" if game == "mystery" else "main:app"
     command = [str(executable), "-B", "-m", "uvicorn", module, "--host", "127.0.0.1",
