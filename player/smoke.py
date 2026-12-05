@@ -10,7 +10,7 @@ from unittest.mock import patch
 import sys
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPCookieProcessor, ProxyHandler, Request
 
 
@@ -28,9 +28,11 @@ def check_setup(directory):
         url = addresses.get(timeout=5)
         with client.open(url, timeout=5) as page:
             assert b"Test key" in page.read()
+            assert page.headers["Referrer-Policy"] == "same-origin"
+        browser_headers = {"Origin": f"http://{urlsplit(url).netloc}", "Sec-Fetch-Site": "same-origin"}
         payload = urlencode({"provider": "openai", "model": "gpt-4o-mini", "key": "synthetic-key"}).encode()
         for notice in (b"provider rejected the key", b"responded successfully"):
-            with client.open(Request(url + "/test", data=payload), timeout=5) as page:
+            with client.open(Request(url + "/test", data=payload, headers=browser_headers), timeout=5) as page:
                 body = page.read()
                 assert notice in body and b"synthetic-key" not in body
             assert not settings_path.exists()
@@ -40,7 +42,7 @@ def check_setup(directory):
         except HTTPError as error:
             assert error.code == 404
             error.close()
-        with client.open(Request(url + "/save", data=b""), timeout=5) as page:
+        with client.open(Request(url + "/save", data=b"", headers=browser_headers), timeout=5) as page:
             assert b"Settings saved" in page.read()
         thread.join(timeout=5)
         assert json.loads(settings_path.read_text(encoding="utf-8"))["key"] == "synthetic-key"
