@@ -103,7 +103,8 @@ class JobManager:
         event = "safety_refused" if safety else "job_failed" if status == "failed" else "job_completed"
         known_failure = safety or reason in {"model_failure", "model_budget", "no_usable_ingredients"}
         ended = datetime.now(timezone.utc)
-        fields = dict(step="cook", outcome=status, reason=reason if known_failure else None,
+        fields = dict(step="cook", outcome="rejected" if safety else status,
+                      reason=reason if known_failure else None,
                       redos=safe_result.get("redos"), latency_ms=round((ended - started).total_seconds() * 1000, 3))
         log_event("WARNING" if status == "failed" or safety else "INFO", event, service="kitchen", **fields)
 
