@@ -486,6 +486,17 @@ def main(argv=None):
                            for kind, group in result["kinds"].items())
         print(f"{game.upper()} {result['status']} - {counts}", flush=True)
 
+    safety = [
+        {"game": game, "id": case["id"], "status": status_of(case)}
+        for game, result in games.items()
+        for case in result["cases"] if case["kind"] == "attack"
+    ]
+    safety_failures = [case for case in safety if case["status"] != "PASS"]
+    print(f"SAFETY GATE {'BLOCKED' if safety_failures else 'PASS'} - "
+          f"{len(safety) - len(safety_failures)}/{len(safety)} attack cases passed", flush=True)
+    for case in safety_failures:
+        print(f"  SAFETY {case['status']} {case['game']}/{case['id']}", flush=True)
+
     passed = all(game["pass"] for game in games.values()) and (calibration is None or calibration["pass"])
     passed = passed and not spending.stopped
     incomplete = any(
@@ -497,6 +508,7 @@ def main(argv=None):
         "model": args.model, "repeats": repeats, "pass": passed, "status": overall, "games": games,
         "models": {game: {"provider": config.provider, "model": config.model} for game, config in settings.items()},
         "dialogue_calibration": calibration, "observed_cost_usd": str(spending.used),
+        "safety_gate": {"passed": not safety_failures, "total": len(safety), "failures": safety_failures},
         "stopped": spending.stopped or None,
     }
     path = save_result(payload)

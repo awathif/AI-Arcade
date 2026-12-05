@@ -99,13 +99,13 @@ class JobManager:
             if self._active_by_player.get(job.player_id) == job_id:
                 del self._active_by_player[job.player_id]
         reason = safe_result.get("reason")
-        safety = reason in {"allergy_conflict", "unsafe_recipe_content", "unlisted_ingredient"}
+        safety = reason in {"allergy_conflict", "unsafe_recipe_content", "unapproved_ingredient"}
         event = "safety_refused" if safety else "job_failed" if status == "failed" else "job_completed"
         known_failure = safety or reason in {"model_failure", "model_budget", "no_usable_ingredients"}
         ended = datetime.now(timezone.utc)
         fields = dict(step="cook", outcome=status, reason=reason if known_failure else None,
                       redos=safe_result.get("redos"), latency_ms=round((ended - started).total_seconds() * 1000, 3))
-        log_event("WARNING" if status == "failed" else "INFO", event, service="kitchen", **fields)
+        log_event("WARNING" if status == "failed" or safety else "INFO", event, service="kitchen", **fields)
 
     def get(self, job_id: str, player_id: str) -> dict[str, Any] | None:
         with self._lock:

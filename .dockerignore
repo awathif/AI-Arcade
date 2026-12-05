@@ -15,3 +15,7 @@
 **/*.key
 
 .local/
+
+**/*-trace-*.jsonl
+**/*.pcap
+**/*.pcapng

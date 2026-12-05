@@ -25,3 +25,7 @@ evals/results/*
 /dist/
 
 /.local/
+
+**/*-trace-*.jsonl
+**/*.pcap
+**/*.pcapng

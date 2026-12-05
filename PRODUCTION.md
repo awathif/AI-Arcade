@@ -11,9 +11,20 @@
 
 ## Structured logs
 
-The gateway and game services emit one JSON object per line with UTC time, service, level, request ID, public Game ID (not email), game, step/event, outcome, latency, model and token/cost fields when a model response supplies those counts. Rejected inputs and safety denials are events. Do not log passwords, cookies, access/refresh/reset tokens, API keys, the solution/key, or full prompts/replies in ordinary logs. Full traces, if added, must be developer-only with short retention and access control.
+The gateway and game services emit one JSON object per line. Events carry UTC time, service, level, request ID, and operational fields such as the public player Game ID, game ID, step, and outcome. Model events add latency, token counts, retries, and estimated USD cost when both token counts and prices are available. Rejected requests and Kitchen safety refusals are separate events. Passwords, session tokens, API keys, email addresses, private game answers, and prompt or reply bodies stay out of these records.
 
-Rotate application logs daily and retain ordinary logs for 14 days by default; delete older files. Keep a separate, access-controlled trace retention policy (default no raw traces until configured). Logs must not contain user email or full ingredient/question text.
+Set `ARCADE_LOG_DIR` to an account-private directory for a daily UTC log file per service. Rotated files expire after 14 days at startup or rollover. For the Docker developer build, the optional Compose file enables logs and traces in an internal named volume.
+
+~~~sh
+docker compose -f docker-compose.yml -f deploy/compose.observability.yml up -d --build
+docker compose exec gateway python -m shared.traces /var/lib/arcade-observability/traces --request-id req_EXAMPLE
+~~~
+
+Use the request ID from the HTTP `X-Request-ID` response header. Trace records share the request ID, and span and parent IDs link the gateway action, game request, and model calls. Use `--game-id` to inspect a full case, job, or quiz across requests. A model span includes round number when the game supplies it. Trace files are retained for the current and preceding UTC date. Add `--prune` to the trace reader for scheduled cleanup while services are idle. Traces are opt-in and have no HTTP export endpoint. Use account-only access for the path or restrict access to the Docker daemon.
+
+The [practice verification](security/observability-evidence.json) exercised all three games through Nuxt and confirmed linked request and model spans. Disposable credential and input markers were absent from both logs and traces. The [gateway regression](gateway/tests/test_observability.py) also verifies token counts and cost calculation.
+
+This implementation records operational metadata. Full prompt and reply collection, external trace backends, and a hosted dashboard are separate production work. The dashboard should chart the signals in the table and count lines by level, with an alert on an error-rate increase.
 
 ## Budget and resilience controls
 

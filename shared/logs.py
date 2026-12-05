@@ -14,6 +14,8 @@ from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 from time import perf_counter
 
+from shared.traces import append_trace
+
 SERVICE_NAME = "arcade"
 NEVER_LOG = {"password", "token", "api_key", "secret", "authorization", "cookie",
              "prompt", "reply", "email", "killer", "answer"}
@@ -117,6 +119,13 @@ def log_event(level: str, event: str, request_id: str | None = None, **fields) -
         **clean_fields({key: value for key, value in fields.items() if key in _FIELDS}),
     }
     _LOG.log(getattr(logging, level, logging.INFO), json.dumps(row, separators=(",", ":")))
+    if ctx:
+        is_request = "status_code" in row
+        append_trace(ctx.service, {
+            **row,
+            "span_id": ctx.span_id if is_request else new_span_id(),
+            "parent_span_id": (ctx.parent_span or None) if is_request else ctx.span_id,
+        })
 
 
 def _cost(game: str, input_tokens: int | None, output_tokens: int | None) -> float | None:

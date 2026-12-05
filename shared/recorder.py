@@ -7,6 +7,7 @@ from time import perf_counter
 
 from harness.guard import current_budget, current_round
 from shared import report_trace
+from shared.logs import log_model_call
 from shared.model_budget import add_model_tokens, check_model_budget, current_model_player
 
 
@@ -41,6 +42,7 @@ class CallRecorder:
         with self._lock:
             self.rows.append(row)
             report_trace.append(row)
+        log_model_call(row)
         return row
 
     @contextmanager
@@ -63,8 +65,8 @@ class CallRecorder:
         except GeneratorExit:
             details["outcome"] = "cancelled"
             raise
-        except BaseException:
-            details["outcome"] = "error"
+        except BaseException as exc:
+            details["outcome"] = "timeout" if "timeout" in type(exc).__name__.lower() else "error"
             raise
         finally:
             self.record(game, None, step, model=model, latency_s=perf_counter() - started,
