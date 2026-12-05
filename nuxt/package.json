@@ -1,0 +1,22 @@
+{
+  "name": "ai-arcade-player",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1 --port 3100",
+    "build": "nuxt build",
+    "preview": "nuxt preview --host 127.0.0.1 --port 3100",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "nuxt": "4.4.4",
+    "three": "0.180.0",
+    "vue": "^3.5.25"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/three": "0.180.0",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.14"
+  }
+}

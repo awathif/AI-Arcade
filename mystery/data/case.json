@@ -1,0 +1,150 @@
+{
+  "title": "The Last Bell at Blackthorn Hall",
+  "summary": "During the storm, Blackthorn Hall's owner was found dead beside the writing desk. Find out who was there and identify the missing object before you accuse.",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Elias Vane",
+      "role": "family archivist",
+      "voice": "precise, guarded, and formal",
+      "alibi": "cataloguing papers in the west library",
+      "knows": [
+        "the household clock was reset after the storm",
+        "the guest ledger has one page removed"
+      ],
+      "hides": [
+        "he copied a private letter without permission"
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "Mira Bell",
+      "role": "concert pianist",
+      "voice": "wry and observant, with musical metaphors",
+      "alibi": "practising in the music room",
+      "knows": [
+        "the east corridor was dark for several minutes",
+        "someone tracked wet soil across the gallery"
+      ],
+      "hides": [
+        "she argued with the victim about a cancelled performance"
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "Rowan Vale",
+      "role": "head gardener",
+      "voice": "plain-spoken, patient, and careful with details",
+      "alibi": "checking the greenhouse after the storm",
+      "knows": [
+        "the greenhouse latch was forced",
+        "a muddy boot print was left near the conservatory"
+      ],
+      "hides": [
+        "he was seen near the service stair"
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "Dr. Selene Ward",
+      "role": "family physician",
+      "voice": "measured and clinical, never melodramatic",
+      "alibi": "packing medical supplies in the south parlor",
+      "knows": [
+        "the victim's watch stopped before the bell rang",
+        "the storm knocked out the east hall lights"
+      ],
+      "hides": [
+        "she withheld a letter about the victim's health"
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "Tomas Reed",
+      "role": "estate solicitor",
+      "voice": "polished, evasive, and fond of qualifications",
+      "alibi": "reviewing papers in the morning room",
+      "knows": [
+        "the estate map marks an old passage behind the pantry",
+        "a silver object was missing from the desk"
+      ],
+      "hides": [
+        "he planned to contest the latest will"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "West Library",
+      "clues": [
+        {
+          "id": "c1",
+          "text": "A page was cleanly cut from the guest ledger."
+        },
+        {
+          "id": "c2",
+          "text": "A brass clock bears a fresh scratch beside its winding key."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Conservatory",
+      "clues": [
+        {
+          "id": "c3",
+          "text": "A wet boot print crosses the tile toward the service stair. The left heel has a distinctive crescent-shaped notch."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "Music Room",
+      "clues": [
+        {
+          "id": "c5",
+          "text": "A piano key has a faint smear of garden soil."
+        },
+        {
+          "id": "c6",
+          "text": "The metronome stopped at the minute the hall clock rang."
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "South Parlor",
+      "clues": [
+        {
+          "id": "c4",
+          "text": "A torn repair tag describes a narrow, silver, desk-sized blade with a split handle. The matching space in the writing desk is empty."
+        }
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "w1",
+      "name": "brass fireplace poker"
+    },
+    {
+      "id": "w2",
+      "name": "silver letter opener"
+    },
+    {
+      "id": "w3",
+      "name": "crystal paperweight"
+    }
+  ],
+  "archived_clues": [
+    {
+      "id": "c7",
+      "text": "A sealed envelope has been opened and carefully resealed."
+    },
+    {
+      "id": "c8",
+      "text": "The window latch is dry despite the storm outside."
+    }
+  ]
+}

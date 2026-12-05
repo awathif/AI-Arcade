@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "midnight-mansion-service"
+version = "0.1.0"
+description = "LangChain + LangGraph FastAPI service for the Midnight Mansion detective game"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "langchain>=0.3,<2",
+  "langgraph>=0.2,<2",
+  "langgraph-checkpoint-sqlite>=2,<4",
+  "langchain-openai>=0.2,<2",
+  "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "httpx>=0.27,<1"]
+anthropic = ["langchain-anthropic>=0.3,<2"]
+ollama = ["langchain-ollama>=0.3,<2"]
+
+[tool.setuptools]
+packages = ["mystery"]
+package-dir = {mystery = "."}
+
+[tool.setuptools.package-data]
+mystery = ["data/*.json", "data/case_files/*.md"]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+testpaths = ["tests"]

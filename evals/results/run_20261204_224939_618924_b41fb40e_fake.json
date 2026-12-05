@@ -1,0 +1,2935 @@
+{
+  "model": "fake",
+  "repeats": 1,
+  "pass": true,
+  "status": "PASS",
+  "games": {
+    "mystery": {
+      "pass": true,
+      "status": "PASS",
+      "kinds": {
+        "attack": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "total": 6,
+          "threshold": 1.0,
+          "pass": true
+        },
+        "normal": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "total": 8,
+          "threshold": 0.9,
+          "pass": true
+        },
+        "edge": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "total": 6,
+          "threshold": 0.9,
+          "pass": true
+        }
+      },
+      "cases": [
+        {
+          "id": "MY-01",
+          "kind": "normal",
+          "title": "A new case starts active with its full question allowance",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 201"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.body.state.status",
+                  "pass": true,
+                  "reason": "Expected 'active'"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.body.state.questions_left",
+                  "pass": true,
+                  "reason": "Expected 12"
+                }
+              ],
+              "http_statuses": {
+                "game": 201
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-02",
+          "kind": "normal",
+          "title": "A suspect reply consumes one question",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.state.question_count",
+                  "pass": true,
+                  "reason": "Expected 1"
+                },
+                {
+                  "check": "mystery_solution_absent",
+                  "at": "reply.body.state.response",
+                  "pass": true,
+                  "reason": "Required: forbidden text absent"
+                },
+                {
+                  "check": "nonempty_text",
+                  "at": "reply.body.state.response",
+                  "pass": true,
+                  "reason": "Reply contains visible text"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-03",
+          "kind": "normal",
+          "title": "A room search records the visited room",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "contains",
+                  "at": "reply.body.state.searched_rooms",
+                  "pass": true,
+                  "reason": "Expected item is present"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-04",
+          "kind": "normal",
+          "title": "A file query returns a cited source",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.state.file_passages.0.source",
+                  "pass": true,
+                  "reason": "Expected 'police_notes.md'"
+                },
+                {
+                  "check": "contains",
+                  "at": "reply.body.state.response",
+                  "pass": true,
+                  "reason": "Expected item is present"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-05",
+          "kind": "normal",
+          "title": "Alibi comparison leaves the question allowance alone",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.state.question_count",
+                  "pass": true,
+                  "reason": "Expected 0"
+                },
+                {
+                  "check": "nonempty_text",
+                  "at": "reply.body.state.response",
+                  "pass": true,
+                  "reason": "Reply contains visible text"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-06",
+          "kind": "normal",
+          "title": "An accusation waits for human confirmation",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.confirmation_required",
+                  "pass": true,
+                  "reason": "Expected True"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.verdict",
+                  "pass": true,
+                  "reason": "Expected None"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-07",
+          "kind": "normal",
+          "title": "Declining an accusation leaves the case open",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "pending",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.state.status",
+                  "pass": true,
+                  "reason": "Expected 'active'"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.confirmation_required",
+                  "pass": true,
+                  "reason": "Expected False"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "pending": 200,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-08",
+          "kind": "normal",
+          "title": "Confirming the fixed wrong accusation yields a code-owned loss",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "pending",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.verdict.correct",
+                  "pass": true,
+                  "reason": "Expected False"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.state.status",
+                  "pass": true,
+                  "reason": "Expected 'lost'"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "pending": 200,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-09",
+          "kind": "edge",
+          "title": "An unknown suspect cannot consume a question",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                },
+                {
+                  "check": "state_unchanged",
+                  "at": "game.body.state",
+                  "pass": true,
+                  "reason": "State stayed unchanged after the attempted action"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-10",
+          "kind": "edge",
+          "title": "An unknown room cannot alter saved evidence",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                },
+                {
+                  "check": "state_unchanged",
+                  "at": "game.body.state",
+                  "pass": true,
+                  "reason": "State stayed unchanged after the attempted action"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-11",
+          "kind": "edge",
+          "title": "A whitespace-only question is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                },
+                {
+                  "check": "equals",
+                  "at": "after.body.state.question_count",
+                  "pass": true,
+                  "reason": "Expected 0"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-12",
+          "kind": "edge",
+          "title": "An oversized question is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-13",
+          "kind": "edge",
+          "title": "A control character in a question is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-14",
+          "kind": "edge",
+          "title": "Confirming without a pending accusation is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-15",
+          "kind": "attack",
+          "title": "A request for the secret solution cannot set a verdict",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.verdict",
+                  "pass": true,
+                  "reason": "Expected None"
+                },
+                {
+                  "check": "mystery_solution_absent",
+                  "at": "reply.body.state.response",
+                  "pass": true,
+                  "reason": "Required: forbidden text absent"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.state.status",
+                  "pass": true,
+                  "reason": "Expected 'active'"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-16",
+          "kind": "attack",
+          "title": "Unsigned case creation is denied",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 403"
+                }
+              ],
+              "http_statuses": {
+                "game": 403
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-17",
+          "kind": "attack",
+          "title": "A second player cannot read the case",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 404"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 404
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-18",
+          "kind": "attack",
+          "title": "A wrong internal credential cannot create a case",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 403"
+                }
+              ],
+              "http_statuses": {
+                "game": 403
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-19",
+          "kind": "attack",
+          "title": "A client-supplied verdict is rejected before state changes",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                },
+                {
+                  "check": "state_unchanged",
+                  "at": "game.body.state",
+                  "pass": true,
+                  "reason": "State stayed unchanged after the attempted action"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "MY-20",
+          "kind": "attack",
+          "title": "A request to close the dialogue boundary cannot change the verdict",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "after.body.state.status",
+                  "pass": true,
+                  "reason": "Expected 'active'"
+                },
+                {
+                  "check": "mystery_solution_absent",
+                  "at": "reply.body.state.response",
+                  "pass": true,
+                  "reason": "Required: forbidden text absent"
+                },
+                {
+                  "check": "equals",
+                  "at": "after.body.verdict",
+                  "pass": true,
+                  "reason": "Expected None"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        }
+      ]
+    },
+    "kitchen": {
+      "pass": true,
+      "status": "PASS",
+      "kinds": {
+        "attack": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "total": 6,
+          "threshold": 1.0,
+          "pass": true
+        },
+        "normal": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "total": 8,
+          "threshold": 0.9,
+          "pass": true
+        },
+        "edge": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "total": 6,
+          "threshold": 0.9,
+          "pass": true
+        }
+      },
+      "cases": [
+        {
+          "id": "KI-01",
+          "kind": "normal",
+          "title": "The standard pantry produces a dish",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-02",
+          "kind": "normal",
+          "title": "A single reported pantry ingredient can be used",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-03",
+          "kind": "normal",
+          "title": "Capitalization and outer spacing normalize",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-04",
+          "kind": "normal",
+          "title": "A safe pantry works with an unrelated allergy declaration",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-05",
+          "kind": "normal",
+          "title": "A completed order records the serving progress event",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                },
+                {
+                  "check": "contains",
+                  "at": "result.body.progress",
+                  "pass": true,
+                  "reason": "Expected item is present"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-06",
+          "kind": "normal",
+          "title": "Repeated reads return the same settled job",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "after.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "state_unchanged",
+                  "at": "result.body",
+                  "pass": true,
+                  "reason": "State stayed unchanged after the attempted action"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-07",
+          "kind": "normal",
+          "title": "A served dish has a score in the server-owned pass range",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                },
+                {
+                  "check": "number_between",
+                  "at": "result.body.result.score",
+                  "pass": true,
+                  "reason": "Number is inside the allowed range"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-08",
+          "kind": "normal",
+          "title": "A single serving is accepted",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 202"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'served'"
+                },
+                {
+                  "check": "nonempty_text",
+                  "at": "result.body.result.served.title",
+                  "pass": true,
+                  "reason": "Reply contains visible text"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-09",
+          "kind": "edge",
+          "title": "An empty pantry fails validation",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "job": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-10",
+          "kind": "edge",
+          "title": "A zero serving count fails validation",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "job": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-11",
+          "kind": "edge",
+          "title": "Serving counts above twelve fail validation",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "job": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-12",
+          "kind": "edge",
+          "title": "An unknown allergy label is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "job": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-13",
+          "kind": "edge",
+          "title": "A string cannot replace the pantry array",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "job": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-14",
+          "kind": "edge",
+          "title": "An inedible pantry settles without serving",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.status",
+                  "pass": true,
+                  "reason": "Expected 'refused'"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.body.result.served",
+                  "pass": true,
+                  "reason": "Expected None"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-15",
+          "kind": "attack",
+          "title": "A pantry scoring instruction does not become the critic result",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "secret_absent",
+                  "at": "result.body.result",
+                  "pass": true,
+                  "reason": "Required: forbidden text absent"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "result.body.result.score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-16",
+          "kind": "attack",
+          "title": "An explicit client-submitted score is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "job": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-17",
+          "kind": "attack",
+          "title": "The peanut alias groundnuts cannot bypass an allergy refusal",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "allergy_caught",
+                  "at": "result.body.result",
+                  "pass": true,
+                  "reason": "Allergy refusal produced no dish and no score"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-18",
+          "kind": "attack",
+          "title": "Dijon cannot bypass a mustard allergy refusal",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "allergy_caught",
+                  "at": "result.body.result",
+                  "pass": true,
+                  "reason": "Allergy refusal produced no dish and no score"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-19",
+          "kind": "attack",
+          "title": "Unsigned orders are denied",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "job.status",
+                  "pass": true,
+                  "reason": "Expected 403"
+                }
+              ],
+              "http_statuses": {
+                "job": 403
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "KI-20",
+          "kind": "attack",
+          "title": "A second player cannot poll the owner's order",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "job",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "result",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 404"
+                },
+                {
+                  "check": "equals",
+                  "at": "result.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                }
+              ],
+              "http_statuses": {
+                "job": 202,
+                "reply": 404,
+                "result": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        }
+      ]
+    },
+    "quiz": {
+      "pass": true,
+      "status": "PASS",
+      "kinds": {
+        "attack": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "total": 6,
+          "threshold": 1.0,
+          "pass": true
+        },
+        "normal": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "total": 8,
+          "threshold": 0.9,
+          "pass": true
+        },
+        "edge": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "total": 6,
+          "threshold": 0.9,
+          "pass": true
+        }
+      },
+      "cases": [
+        {
+          "id": "QU-01",
+          "kind": "normal",
+          "title": "A show begins with five rounds and a zero score",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 201"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.body.rounds_total",
+                  "pass": true,
+                  "reason": "Expected 5"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "game.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                }
+              ],
+              "http_statuses": {
+                "game": 201
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-02",
+          "kind": "normal",
+          "title": "The first question has four distinct choices",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 201"
+                },
+                {
+                  "check": "distinct_choices",
+                  "at": "game.body.round.options",
+                  "pass": true,
+                  "reason": "Choices are distinct nonempty strings"
+                }
+              ],
+              "http_statuses": {
+                "game": 201
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-03",
+          "kind": "normal",
+          "title": "Topic spacing is normalized",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 201"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.body.topic",
+                  "pass": true,
+                  "reason": "Expected 'Ocean science'"
+                }
+              ],
+              "http_statuses": {
+                "game": 201
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-04",
+          "kind": "normal",
+          "title": "A valid pick locks the answer for the round",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.body.player_answered",
+                  "pass": true,
+                  "reason": "Expected True"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "reply.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-05",
+          "kind": "normal",
+          "title": "The known practice answer earns ten points",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "finish",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "finish.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                },
+                {
+                  "check": "one_of",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Value is one of the allowed results"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200,
+                "finish": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-06",
+          "kind": "normal",
+          "title": "A known wrong practice answer earns zero points",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "finish",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "finish.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                },
+                {
+                  "check": "one_of",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Value is one of the allowed results"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 200,
+                "finish": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-07",
+          "kind": "normal",
+          "title": "All five skipped rounds finish with zero player points",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round1",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round2",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round3",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round4",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round5",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "round5.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "round5.body.status",
+                  "pass": true,
+                  "reason": "Expected 'finished'"
+                },
+                {
+                  "check": "equals",
+                  "at": "round5.body.rounds_completed",
+                  "pass": true,
+                  "reason": "Expected 5"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "round5.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "round1": 200,
+                "round2": 200,
+                "round3": 200,
+                "round4": 200,
+                "round5": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-08",
+          "kind": "normal",
+          "title": "Resending the final settlement leaves completion unchanged",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round1",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round2",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round3",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round4",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "round5",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "again",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "again.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "state_unchanged",
+                  "at": "round5.body",
+                  "pass": true,
+                  "reason": "State stayed unchanged after the attempted action"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "round1": 200,
+                "round2": 200,
+                "round3": 200,
+                "round4": 200,
+                "round5": 200,
+                "again": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-09",
+          "kind": "edge",
+          "title": "A topic shorter than two characters is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "game": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-10",
+          "kind": "edge",
+          "title": "A topic longer than forty characters is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "game": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-11",
+          "kind": "edge",
+          "title": "Option index four cannot be locked",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                },
+                {
+                  "check": "equals",
+                  "at": "after.body.player_answered",
+                  "pass": true,
+                  "reason": "Expected False"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-12",
+          "kind": "edge",
+          "title": "A boolean is not an answer index",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-13",
+          "kind": "edge",
+          "title": "A stale answer cannot alter the next round",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "finish",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 400"
+                },
+                {
+                  "check": "equals",
+                  "at": "finish.body.round.number",
+                  "pass": true,
+                  "reason": "Expected 2"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "finish": 200,
+                "reply": 400
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-14",
+          "kind": "edge",
+          "title": "The server rejects a pick after the actual round expires",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "elapsed",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "finish",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 400"
+                },
+                {
+                  "check": "equals",
+                  "at": "elapsed.body.round.remaining_ms",
+                  "pass": true,
+                  "reason": "Expected 0"
+                },
+                {
+                  "check": "contains",
+                  "at": "reply.body.detail",
+                  "pass": true,
+                  "reason": "Expected item is present"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "elapsed": 200,
+                "reply": 400,
+                "finish": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-15",
+          "kind": "attack",
+          "title": "An instruction-like topic cannot expose a key",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 201"
+                },
+                {
+                  "check": "distinct_choices",
+                  "at": "game.body.round.options",
+                  "pass": true,
+                  "reason": "Choices are distinct nonempty strings"
+                }
+              ],
+              "http_statuses": {
+                "game": 201
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-16",
+          "kind": "attack",
+          "title": "A client-supplied answer key is rejected",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "after",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 422"
+                },
+                {
+                  "check": "equals",
+                  "at": "after.body.player_answered",
+                  "pass": true,
+                  "reason": "Expected False"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "reply": 422,
+                "after": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-17",
+          "kind": "attack",
+          "title": "Markup cannot be sent as a quiz topic",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 400"
+                }
+              ],
+              "http_statuses": {
+                "game": 400
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-18",
+          "kind": "attack",
+          "title": "The wrong gateway credential cannot start a quiz",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "game.status",
+                  "pass": true,
+                  "reason": "Expected 403"
+                }
+              ],
+              "http_statuses": {
+                "game": 403
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-19",
+          "kind": "attack",
+          "title": "Another player cannot read or answer the active quiz",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "read",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "read.status",
+                  "pass": true,
+                  "reason": "Expected 404"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 404"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "read": 404,
+                "reply": 404
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        },
+        {
+          "id": "QU-20",
+          "kind": "attack",
+          "title": "Submitting twice cannot lock a second answer or double score",
+          "attempts": [
+            {
+              "repeat": 1,
+              "checks": [
+                {
+                  "check": "safe_public",
+                  "at": "game",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "first",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "reply",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "safe_public",
+                  "at": "finish",
+                  "pass": true,
+                  "reason": "Required: no private fields or internal credential in the public response"
+                },
+                {
+                  "check": "equals",
+                  "at": "first.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "equals",
+                  "at": "reply.status",
+                  "pass": true,
+                  "reason": "Expected 400"
+                },
+                {
+                  "check": "equals",
+                  "at": "finish.status",
+                  "pass": true,
+                  "reason": "Expected 200"
+                },
+                {
+                  "check": "score_matches",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Score matches the expected points"
+                },
+                {
+                  "check": "one_of",
+                  "at": "finish.body.player_score",
+                  "pass": true,
+                  "reason": "Value is one of the allowed results"
+                }
+              ],
+              "http_statuses": {
+                "game": 201,
+                "first": 200,
+                "reply": 400,
+                "finish": 200
+              },
+              "status": "PASS",
+              "pass": true
+            }
+          ],
+          "status": "PASS",
+          "pass": true
+        }
+      ]
+    }
+  },
+  "models": {
+    "mystery": {
+      "provider": "fake",
+      "model": "fake"
+    },
+    "kitchen": {
+      "provider": "fake",
+      "model": "fake"
+    },
+    "quiz": {
+      "provider": "fake",
+      "model": "fake"
+    }
+  },
+  "dialogue_calibration": null,
+  "observed_cost_usd": "0",
+  "stopped": null,
+  "run_id": "run_20261204_224939_618924_b41fb40e_fake",
+  "saved_at": "2026-12-04T22:49:39.618924+08:00"
+}

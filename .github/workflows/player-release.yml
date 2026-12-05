@@ -1,0 +1,156 @@
+name: Build player installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            stage: dist/player
+            asset: dist/AI-Arcade-Setup-Windows-x64.exe
+          - os: ubuntu-24.04
+            stage: dist/deb/opt/ai-arcade
+            asset: dist/AI-Arcade-Linux-amd64.deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: nuxt/package-lock.json
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: latest-known
+          require-checksums: true
+      - name: Stage portable runtimes and services
+        shell: pwsh
+        env:
+          PLAYER_STAGE: ${{ matrix.stage }}
+        run: |
+          uv python install 3.12
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $portablePython = uv python find --managed-python 3.12
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $runtime = & $portablePython -c "import sys; print(sys.base_prefix)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python player/build.py --runtime "$runtime" --output "$env:PLAYER_STAGE"
+      - name: Smoke-test packaged Windows player
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '& ./dist/player/runtime/python.exe -B player/smoke.py dist/player'
+      - name: Smoke-test packaged Linux player
+        if: runner.os == 'Linux'
+        shell: bash
+        run: dist/deb/opt/ai-arcade/runtime/bin/python3 -B player/smoke.py dist/deb/opt/ai-arcade
+      - name: Compile Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          function Find-Inno {
+            foreach ($root in @($env:ProgramFiles, "${env:ProgramFiles(x86)}")) {
+              foreach ($edition in @('Inno Setup 7','Inno Setup 6')) {
+                $candidate = Join-Path $root "$edition\ISCC.exe"
+                if (Test-Path $candidate) { return $candidate }
+              }
+            }
+          }
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.1.0' }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a release tag such as v0.1.0.' }
+          $inno = Find-Inno
+          if (!$inno) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $inno = Find-Inno
+          }
+          if (!$inno) { throw 'Inno Setup compiler was not found.' }
+          & $inno "/DArcadeVersion=$version" player/windows.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = (Resolve-Path dist/AI-Arcade-Setup-Windows-x64.exe).Path
+          $installDir = Join-Path $env:RUNNER_TEMP 'AI Arcade'
+          $installed = Start-Process $installer -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=""$installDir""" -WindowStyle Hidden -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "Installer failed: $($installed.ExitCode)" }
+          & "$installDir/runtime/python.exe" -B player/smoke.py "$installDir"
+      - name: Build Linux installer package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          version=0.1.0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Use a release tag such as v0.1.0.'; exit 1; }
+          bash player/linux-package.sh "$version" dist/deb
+          sudo dpkg -i dist/AI-Arcade-Linux-amd64.deb
+          /opt/ai-arcade/runtime/bin/python3 -B player/smoke.py /opt/ai-arcade
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-${{ runner.os }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  developer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start developer Compose in practice mode
+        shell: bash
+        run: |
+          {
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "INTERNAL_SECRET=$(openssl rand -hex 32)"
+            echo 'LLM_PROVIDER=fake'
+          } > .env
+          docker compose config --quiet
+          docker compose up --build --detach
+      - name: Check all games through Nuxt
+        shell: bash
+        run: |
+          for attempt in $(seq 1 45); do
+            if curl --max-time 5 -fsS http://localhost:3100/api/health |
+              jq -e '[.services.mystery, .services.kitchen, .services.quiz] == ["up", "up", "up"]'; then
+              curl --max-time 10 -fsS -o /dev/null http://localhost:3100/login
+              exit $?
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Compose diagnostics
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail 80
+      - name: Stop developer services
+        if: always()
+        run: docker compose down
+
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    needs: [build, developer]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: player-*
+          merge-multiple: true
+          path: installers
+      - name: Publish installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          installers/AI-Arcade-Setup-Windows-x64.exe
+          installers/AI-Arcade-Linux-amd64.deb
+

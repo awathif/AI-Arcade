@@ -1,0 +1,17 @@
+**/.env
+**/.env.*
+**/.venv
+**/.git
+**/node_modules
+**/.nuxt
+**/.output
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.pem
+**/*.key
+
+.local/

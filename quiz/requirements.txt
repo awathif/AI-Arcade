@@ -1,0 +1,11 @@
+fastapi>=0.141.1,<1.0
+uvicorn[standard]>=0.34,<1.0
+google-adk==1.39.1
+# Google ADK uses LiteLLM for OpenAI and compatible providers.
+litellm>=1.83.7,<=1.83.14
+# ADK Web imports this client when loading its CLI.
+google-cloud-resource-manager>=1,<2
+pydantic>=2.12,<3.0
+httpx>=0.27,<1.0
+pytest>=8.0,<9.0
+python-dotenv>=1.0,<2.0

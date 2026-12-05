@@ -1,0 +1,140 @@
+x-model-budget: &model-budget
+  REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD:-arcade_dev_only}@redis:6379/0}
+  DAILY_MODEL_TOKENS: ${DAILY_MODEL_TOKENS:-50000}
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: arcade
+      POSTGRES_USER: arcade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arcade_dev_only_change_this}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d arcade"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    networks: [backend]
+
+  redis:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-arcade_dev_only}"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-arcade_dev_only}", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    networks: [backend]
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks: [backend]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://arcade:arcade_dev_only_change_this@postgres:5432/arcade}
+      <<: *model-budget
+      DAILY_MODEL_ACTIONS: ${DAILY_MODEL_ACTIONS:-300}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in .env}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      SITE_URL: ${SITE_URL:-http://localhost:3100}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MYSTERY_URL: http://mystery:8301
+      KITCHEN_URL: http://kitchen:8302
+      QUIZ_URL: http://quiz:8303
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      mystery: { condition: service_started }
+      kitchen: { condition: service_started }
+      quiz: { condition: service_started }
+    networks: [backend]
+
+  mystery:
+    build:
+      context: .
+      dockerfile: mystery/Dockerfile
+    environment:
+      <<: *model-budget
+      LLM_PROVIDER: ${MYSTERY_LLM_PROVIDER:-${LLM_PROVIDER:-fake}}
+      LLM_MODEL: ${MYSTERY_LLM_MODEL:-${LLM_MODEL:-fake}}
+      LLM_API_KEY: ${MYSTERY_LLM_API_KEY:-${LLM_API_KEY:-}}
+      LLM_BASE_URL: ${MYSTERY_LLM_BASE_URL:-${LLM_BASE_URL:-}}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in .env}
+    networks: [backend]
+
+  kitchen:
+    build:
+      context: .
+      dockerfile: kitchen/Dockerfile
+    environment:
+      <<: *model-budget
+      LLM_PROVIDER: ${KITCHEN_LLM_PROVIDER:-${LLM_PROVIDER:-fake}}
+      LLM_MODEL: ${KITCHEN_LLM_MODEL:-${LLM_MODEL:-fake}}
+      LLM_API_KEY: ${KITCHEN_LLM_API_KEY:-${LLM_API_KEY:-}}
+      LLM_BASE_URL: ${KITCHEN_LLM_BASE_URL:-${LLM_BASE_URL:-}}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in .env}
+    networks: [backend]
+
+  quiz:
+    build:
+      context: .
+      dockerfile: quiz/DockerFile
+    environment:
+      <<: *model-budget
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      LLM_PROVIDER: ${QUIZ_LLM_PROVIDER:-${LLM_PROVIDER:-fake}}
+      LLM_MODEL: ${QUIZ_LLM_MODEL:-${LLM_MODEL:-fake}}
+      LLM_API_KEY: ${QUIZ_LLM_API_KEY:-${LLM_API_KEY:-}}
+      LLM_BASE_URL: ${QUIZ_LLM_BASE_URL:-${LLM_BASE_URL:-}}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in .env}
+    networks: [backend]
+
+  web:
+    build:
+      context: ./nuxt
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: 3000
+      NUXT_GATEWAY_BASE_URL: http://gateway:8000
+    ports:
+      - "127.0.0.1:3100:3000"
+    depends_on: [gateway]
+    networks: [backend, edge]
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    networks: [edge]
+
+networks:
+  backend: {}
+  edge:
+    internal: false
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
