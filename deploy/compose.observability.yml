@@ -1,0 +1,26 @@
+﻿services:
+  gateway:
+    environment: &observability
+      ARCADE_LOG_DIR: /var/lib/arcade-observability/logs
+      ARCADE_TRACE_DIR: /var/lib/arcade-observability/traces
+      PRICE_INPUT_PER_M: ${PRICE_INPUT_PER_M:-}
+      PRICE_OUTPUT_PER_M: ${PRICE_OUTPUT_PER_M:-}
+      MYSTERY_PRICE_INPUT_PER_M: ${MYSTERY_PRICE_INPUT_PER_M:-}
+      MYSTERY_PRICE_OUTPUT_PER_M: ${MYSTERY_PRICE_OUTPUT_PER_M:-}
+      KITCHEN_PRICE_INPUT_PER_M: ${KITCHEN_PRICE_INPUT_PER_M:-}
+      KITCHEN_PRICE_OUTPUT_PER_M: ${KITCHEN_PRICE_OUTPUT_PER_M:-}
+      QUIZ_PRICE_INPUT_PER_M: ${QUIZ_PRICE_INPUT_PER_M:-}
+      QUIZ_PRICE_OUTPUT_PER_M: ${QUIZ_PRICE_OUTPUT_PER_M:-}
+    volumes: &observability_volume
+      - arcade_observability:/var/lib/arcade-observability
+  mystery:
+    environment: *observability
+    volumes: *observability_volume
+  kitchen:
+    environment: *observability
+    volumes: *observability_volume
+  quiz:
+    environment: *observability
+    volumes: *observability_volume
+volumes:
+  arcade_observability:

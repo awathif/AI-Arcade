@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import rules
 from engine import Game, GameStateError
-from llm import validate_quiz_model
+from llm import prepare_live_model
 from shared.arcade import load_settings, setting
 from shared.game_auth import from_gateway
 from shared.logs import bind_log_context, configure_json_logging, observe_request
@@ -19,7 +19,7 @@ async def lifespan(_: FastAPI):
     load_settings()
     configure_json_logging("quiz")
     setting("INTERNAL_SECRET")
-    validate_quiz_model()
+    prepare_live_model()
     yield
 
 app = FastAPI(title="Quiz Showdown", version="1.0.0", lifespan=lifespan)

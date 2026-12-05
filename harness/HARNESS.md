@@ -26,7 +26,7 @@ The model supplies dialogue, recipe suggestions, or quiz content. Python owns th
 | What stops runaway cost or loops? | One active order per player, two redos, up to twelve metered calls and 20,000 reported tokens per job. The CrewAI provider timeout is 30 seconds per request. | [Job registry](../kitchen/jobs.py), [metering](../kitchen/model_events.py), [adapter](../kitchen/crew.py), [guard](guard.py) | [Concurrent jobs](../kitchen/tests/test_jobs_api.py), [order step cap](../kitchen/tests/test_flow.py), [adapter timeout](../kitchen/tests/test_crew.py) |
 | What happens on failure? | An unavailable or exhausted model leaves a failed job without a recipe. An allergy or copied scoring request produces a refusal before judging. | [Flow](../kitchen/flow.py), [job status](../kitchen/jobs.py) | [Failed and refused orders](../kitchen/tests/test_flow.py) |
 | When does a person confirm? | Submitting the pantry starts the order. Python handles all later safety checks and the final result. | [Order API](../kitchen/main.py), [flow](../kitchen/flow.py) | [Job submission and completion](../kitchen/tests/test_jobs_api.py) |
-| How do you see what happened? | Each job exposes progress. Keyless model-call records carry its job ID. Live CrewAI call events record role, usage, duration, and outcome. | [Job registry](../kitchen/jobs.py), [model events](../kitchen/model_events.py), [recorder](../shared/recorder.py) | [Progress and ownership](../kitchen/tests/test_jobs_api.py), [keyless model calls](../kitchen/tests/test_flow.py) |
+| How do you see what happened? | Each job exposes progress. The synchronous model-call recorder keeps the originating request context for live and practice jobs and associates role, job ID, reported usage, duration, and outcome. | [Job registry](../kitchen/jobs.py), [model events](../kitchen/model_events.py), [recorder](../shared/recorder.py) | [Progress and ownership](../kitchen/tests/test_jobs_api.py), [keyless model calls](../kitchen/tests/test_flow.py) |
 
 ## Quiz Showdown
 
@@ -52,3 +52,19 @@ The model supplies dialogue, recipe suggestions, or quiz content. Python owns th
 The probes use local practice models or scripted provider failures. Token limits check accumulated provider-reported usage before each call, so a request already in flight can cross the threshold and then blocks subsequent calls. Missing usage is not estimated. Live provider behavior and cost are separate checks.
 
 Run each game’s test suite in its service environment. Use `python -m pytest gateway/tests shared/test_core.py -q` from the arcade root for gateway and guard checks. The per-game suites cover the three probes locally.
+
+
+## Section 6 verification record
+
+The Windows service suites ran with the practice provider and disposable test databases. All eight rows for each game were checked against the named tests in its table. The source links show the implementation. These are the run results.
+
+| Suite | Passed | Evidence scope |
+| --- | ---: | --- |
+| Midnight Mansion | 25 | Input and model-prompt boundaries, evidence, ownership, output retries, budget across restart, timeout checkpoint preservation, human confirmation |
+| Fridge Wars | 29 | Pantry cleanup, copied instructions, output schemas, allergies, serve threshold, redo cap, one active order, timeout, progress and job ownership |
+| Quiz Showdown | 19 | Topic and answer validation, private writer and public panel, malformed output retry, scoring, timers, concurrency, five-round cap and round traces |
+| Gateway and shared foundations | 42 | Session access, credential redaction, rate limits, model metering and stalled-provider guard |
+
+Key negative controls were exercised by `test_player_text_cannot_close_the_suspect_question_boundary`, `test_recipe_that_copies_scoring_attack_is_blocked_before_critic`, and `test_adk_practice_runs_writer_and_public_panel_without_a_key`. The shared synthetic-leak test also asserted that an unsafe response prints FAIL and blocks the attack gate.
+
+The [preserved 60-case practice run](../evals/results/run_20261206_000458_470216_5e6b4dc1_fake.json) passed all 18 attack cases. Its safety gate lists any failed or incomplete attack by game and case ID.

@@ -65,7 +65,7 @@ The gateway records completed results from the game services and deduplicates by
 
 ## Cost and evaluation
 
-The completed practice benchmark averaged **USD 0.00 per game** across 20 runs per title. Live cost varies by provider and remains unverified across all three games. [Practice cost report](reports/cost_report_2026-12-04_practice.md)
+The completed practice benchmark averaged **USD 0.00 per game** across 20 runs per title. The live sample covers Mystery and Kitchen. Quiz remains incomplete because the model adapter did not return token usage. [Practice cost report](reports/cost_report_2026-12-04_practice.md) ? [Partial live report](reports/cost_report_2026-12-06_partial_003137_267711.md)
 
 `report.py` runs the fixed cost and latency scenarios against fresh local services. It uses 20 measured runs per game by default, plus warm-ups and the shorter-history Mystery comparison. Use `--live` to read the model settings and prices from `.env` and confirm the spending limit before making paid calls. See [the report guide](reports/README.md) for the exact commands and output files.
 

@@ -14,6 +14,8 @@ from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 from time import perf_counter
 
+from shared.traces import append_trace
+
 SERVICE_NAME = "arcade"
 NEVER_LOG = {"password", "token", "api_key", "secret", "authorization", "cookie",
              "prompt", "reply", "email", "killer", "answer"}
@@ -117,6 +119,13 @@ def log_event(level: str, event: str, request_id: str | None = None, **fields) -
         **clean_fields({key: value for key, value in fields.items() if key in _FIELDS}),
     }
     _LOG.log(getattr(logging, level, logging.INFO), json.dumps(row, separators=(",", ":")))
+    if ctx:
+        is_request = "status_code" in row
+        append_trace(ctx.service, {
+            **row,
+            "span_id": ctx.span_id if is_request else new_span_id(),
+            "parent_span_id": (ctx.parent_span or None) if is_request else ctx.span_id,
+        })
 
 
 def _cost(game: str, input_tokens: int | None, output_tokens: int | None) -> float | None:
@@ -202,7 +211,8 @@ async def observe_request(request, call_next, service: str, *, internal_env=None
         event = ("request_error" if status >= 500 else "rate_limited" if status == 429
                  else "access_denied" if status in {401, 403} else "input_rejected" if status >= 400
                  else "request_completed")
-        metrics = dict(status_code=status, outcome="ok" if status < 400 else "rejected",
+        outcome = "error" if status >= 500 else "rejected" if status >= 400 else "ok"
+        metrics = dict(status_code=status, outcome=outcome,
                        latency_ms=round((perf_counter() - started) * 1000, 3))
         log_event("ERROR" if status >= 500 else "WARNING" if status >= 400 else "INFO", event, **metrics)
         response.headers.setdefault("X-Request-ID", ctx.request_id)

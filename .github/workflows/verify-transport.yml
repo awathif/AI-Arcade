@@ -1,0 +1,63 @@
+﻿name: Verify Caddy transport
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/verify-transport.yml"
+      - "security/capture_transport.py"
+      - "deploy/Caddyfile"
+      - "docker-compose.yml"
+      - "gateway/**"
+      - "nuxt/**"
+      - "shared/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the developer stack with disposable practice settings
+        shell: bash
+        run: |
+          {
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "INTERNAL_SECRET=$(openssl rand -hex 32)"
+            echo "LLM_PROVIDER=fake"
+          } > .env
+          docker compose up --build --detach
+          for attempt in $(seq 1 35); do
+            if curl --max-time 5 -fsS http://localhost:3100/api/health |
+              jq -e '[.services.mystery, .services.kitchen, .services.quiz] == ["up","up","up"]'; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Verify Caddy and capture only disposable sign-in traffic
+        shell: bash
+        run: |
+          proof="$RUNNER_TEMP/arcade-transport"
+          mkdir -p "$proof"
+          web="$(docker compose ps -q web)"
+          caddy="$(docker compose ps -q caddy)"
+          gateway="$(docker compose ps -q gateway)"
+          image="$(docker inspect --format '{{.Config.Image}}' "$gateway")"
+          docker compose exec -T caddy caddy version > "$proof/caddy-version.txt"
+          docker cp "$caddy:/data/caddy/pki/authorities/local/root.crt" "$proof/root.crt"
+          probe=(docker run --rm --pull never --cap-add NET_RAW --mount "type=bind,source=$PWD/security/capture_transport.py,target=/probe.py,readonly")
+          "${probe[@]}" --network "container:$web" --entrypoint python "$image" -B /probe.py 3000 > "$proof/http.json"
+          "${probe[@]}" --network "container:$caddy" --mount "type=bind,source=$proof/root.crt,target=/root.crt,readonly"             --entrypoint python "$image" -B /probe.py 443 --ca /root.crt > "$proof/https.json"
+          jq -n --arg caddy "$(cat "$proof/caddy-version.txt")" --slurpfile http "$proof/http.json"             --slurpfile https "$proof/https.json"             '{caddy_version:$caddy, topology:"Fresh developer Docker Compose stack", http:$http[0], https:$https[0]}'             | tee "$proof/caddy-transport-evidence.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caddy-transport-evidence
+          path: ${{ runner.temp }}/arcade-transport/caddy-transport-evidence.json
+          if-no-files-found: error
+      - name: Stop disposable containers
+        if: always()
+        run: docker compose down

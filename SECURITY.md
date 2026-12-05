@@ -27,7 +27,20 @@ A loopback TCP relay recorded the raw bytes sent by the client to Nuxt before TL
 
 The check scanned 42 API responses for secret fields, test credentials, Argon2 hashes, and stack traces. All three game services rejected direct action requests without the internal headers. Each leaderboard showed only its own result and removed a deleted player's entry. Stopping the Kitchen left sign-in, Mystery, and Quiz available.
 
-These screenshots show the loopback TCP byte capture. The Docker Desktop engine was unavailable, and Windows denied access to the packet capture driver. The Caddy container startup, HTTP-to-HTTPS redirect, and an OS-level packet capture remain to be verified on the demo machine.
+These screenshots show the earlier loopback relay on Windows.
+
+### Caddy and OS packet verification, 6 December 2026
+
+A fresh developer Compose stack started on a GitHub Actions Linux runner with disposable settings. The check confirmed Caddy **v2.11.9** and an HTTP **308** redirect from `/login` to `https://arcade.localhost/login`. The HTTPS client verified the hostname and Caddy's disposable root CA and negotiated **TLS 1.3**.
+
+Both requests used a disposable sign-in attempt and received HTTP 401. The capture used Linux `AF_PACKET` on the loopback interface inside the web and Caddy network namespaces. The client inspected only packets for its disposable request.
+
+| Path | Client payload packets | Client payload bytes | Disposable password found |
+| --- | ---: | ---: | --- |
+| Direct HTTP to Nuxt | 1 | 234 | Yes |
+| HTTPS through Caddy | 3 | 1859 | No |
+
+The local Windows Docker API returned a gateway error during the same check. The evidence above comes from the clean Linux runner. GitHub retains the sanitized summary only. [Packet evidence](security/caddy-transport-evidence.json) ? [Verification run](https://github.com/awathif/AI-Arcade/actions/runs/47540211867)
 
 ## Dependency review record
 

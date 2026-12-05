@@ -383,3 +383,53 @@ def test_stage10_grader_accepts_text_blocks_without_reading_reasoning():
     ]) is True
     assert run.judge_error_message("provider_http_429") == "The dialogue provider returned HTTP 429 (rate limit)."
     assert "private" not in run.judge_error_message("private provider message")
+
+def test_benchmark_retries_only_the_poll_after_a_local_read_timeout(monkeypatch):
+    import report
+
+    calls = []
+
+    def request(url, *, headers, body=None, timeout=70):
+        calls.append((url, body))
+        if url.endswith("/orders"):
+            return {"job_id": "synthetic"}
+        if len(calls) == 2:
+            raise TimeoutError
+        return {"status": "completed", "result": {"status": "served"}}
+
+    monkeypatch.setattr(report, "request", request)
+    monkeypatch.setattr(report, "sleep", lambda _: None)
+    reading = report.Reading("kitchen", "baseline", 1, False)
+    player = report.Player("http://127.0.0.1", "disposable", reading)
+    assert player.step("cook", "/orders", {"ingredients": ["rice"]}, poll=True)["status"] == "completed"
+    assert len(calls) == 3 and sum(body is not None for _, body in calls) == 1
+
+
+def test_benchmark_resume_keeps_completed_samples_and_skips_their_services(monkeypatch):
+    from contextlib import contextmanager
+    from decimal import Decimal
+    import report
+
+    completed = [
+        report.Reading(game, variant, run, run == 0)
+        for game, variant in [("mystery", "baseline"), ("mystery", "compact_history"),
+                              ("kitchen", "baseline"), ("quiz", "baseline")]
+        for run in (0, 1) if (game, run) != ("quiz", 1)
+    ]
+    started = []
+
+    @contextmanager
+    def fake_service(game, settings, folder, remaining, **options):
+        started.append((game, remaining))
+        yield "http://127.0.0.1", "disposable", folder / "calls.jsonl"
+
+    monkeypatch.setattr(report, "service", fake_service)
+    monkeypatch.setattr(report, "play_one", lambda *args: "finished")
+    prior = Decimal("0.25")
+    result, cost, issues = report.run_benchmark(
+        {game: None for game in report.SCENARIOS}, 1, Decimal("5"),
+        live=False, previous=completed, previous_spend=prior,
+    )
+    assert started == [("quiz", Decimal("4.75"))]
+    assert result[:-1] == completed and result[-1].run == 1
+    assert cost == prior and not issues
