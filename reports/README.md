@@ -44,3 +44,9 @@ A partial report has a unique `_partial_` suffix and returns exit code 1. Short 
 - `summary.json` contains the live results and completion status. Practice output uses `summary_practice.json`.
 
 The baseline runs three interrogations, one room search, one case-file query, and one confirmed accusation in Mystery. Kitchen uses a fixed five-item pantry and includes polling through the finished result. Quiz completes five rounds using a fixed option index. Mystery then repeats the same case with a shorter history window to measure its effect on prompt size, latency, and reported spend. Each baseline and comparison group has a separate warm-up. Keep generated reports local unless you intend to share their model and pricing details.
+
+## Resume a benchmark
+
+Use `--resume` with the checkpoint printed by the interrupted run. Pass the same mode, sample size, and spending limit. The runner checks provider, model, and rates against the current local configuration, carries over observed spend, and only measures missing samples. It writes a new checkpoint. The original checkpoint and partial report remain available as a record of the interruption.
+
+For example, resume an interrupted 20-run live report with `report.py --live --runs 20 --max-spend 5.00 --resume PATH_TO_CHECKPOINT`. A timeout while reading a Fridge Wars job can retry the status read until the job deadline. It does not submit a second order.

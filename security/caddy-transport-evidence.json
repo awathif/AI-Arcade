@@ -1,0 +1,27 @@
+{
+    "caddy_version":  "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "topology":  "Fresh developer Docker Compose stack",
+    "http":  {
+                 "protocol":  "HTTP/1.1",
+                 "http_status":  401,
+                 "capture_layer":  "Linux AF_PACKET, loopback",
+                 "unique_client_payload_packets":  1,
+                 "client_payload_bytes":  234,
+                 "disposable_password_visible":  true,
+                 "certificate_verified":  false,
+                 "checked_at_utc":  "2026-12-05T16:09:32.291318+00:00"
+             },
+    "https":  {
+                  "protocol":  "TLSv1.3",
+                  "http_status":  401,
+                  "capture_layer":  "Linux AF_PACKET, loopback",
+                  "unique_client_payload_packets":  3,
+                  "client_payload_bytes":  1859,
+                  "disposable_password_visible":  false,
+                  "certificate_verified":  true,
+                  "redirect_http_status":  308,
+                  "redirect_target":  "https://arcade.localhost/login",
+                  "checked_at_utc":  "2026-12-05T16:09:32.692741+00:00"
+              },
+    "actions_run":  "https://github.com/awathif/AI-Arcade/actions/runs/47540211867"
+}

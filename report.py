@@ -190,10 +190,15 @@ class Player:
                 job = result["job_id"]
                 deadline = monotonic() + 420
                 while monotonic() < deadline:
-                    result = request(self.base + "/orders/" + job, headers=self.headers, timeout=10)
+                    try:
+                        result = request(self.base + "/orders/" + job, headers=self.headers,
+                                         timeout=min(10, max(0.1, deadline - monotonic())))
+                    except TimeoutError:
+                        sleep(.25)
+                        continue
                     if result["status"] in {"completed", "failed"}:
                         break
-                    sleep(.1)
+                    sleep(.25)
                 else:
                     raise ScenarioError("Kitchen order did not settle before its benchmark deadline.")
                 if result["status"] == "failed":
@@ -317,9 +322,10 @@ def read_calls(trace, offset):
         return rows, source.tell()
 
 
-def run_benchmark(settings, runs, limit, *, live, checkpoint=None):
-    readings, issues = [], []
-    known_spend = Decimal(0)
+def run_benchmark(settings, runs, limit, *, live, checkpoint=None, previous=(), previous_spend=Decimal(0)):
+    readings, issues = list(previous), []
+    known_spend = previous_spend
+    completed = {(item.game, item.variant, item.run) for item in readings}
     budget_stop = False
     plan = [(game, "baseline") for game in SCENARIOS] + [("mystery", "compact_history")]
 
@@ -335,13 +341,17 @@ def run_benchmark(settings, runs, limit, *, live, checkpoint=None):
             for game, variant in plan:
                 if budget_stop:
                     break
+                pending = [index for index in range(1 - WARMUP_RUNS, runs + 1)
+                           if (game, variant, index) not in completed]
+                if not pending:
+                    continue
                 folder = Path(scratch) / (game + "_" + variant)
                 folder.mkdir()
                 try:
                     with service(game, settings[game], folder, limit - known_spend, live=live,
                                  compact=variant == "compact_history") as (base, secret, trace):
                         offset = 0
-                        for index in range(1 - WARMUP_RUNS, runs + 1):
+                        for index in pending:
                             reading = Reading(game, variant, index, index < 1)
                             readings.append(reading)
                             started = perf_counter()
@@ -584,7 +594,9 @@ def main(argv=None):
     parser.add_argument("--live", action="store_true", help="Use live models and prices from .env")
     parser.add_argument("--yes", action="store_true", help="Skip confirmation for keyless practice only")
     parser.add_argument("--max-spend", help="Override REPORT_SPENDING_LIMIT_USD")
-    parser.add_argument("--recover", type=Path, help="Export a saved checkpoint without calling any models")
+    checkpoint_args = parser.add_mutually_exclusive_group()
+    checkpoint_args.add_argument("--recover", type=Path, help="Export a saved checkpoint without calling any models")
+    checkpoint_args.add_argument("--resume", type=Path, help="Keep completed samples and rerun only missing samples")
     args = parser.parse_args(argv)
     if args.recover:
         try:
@@ -617,9 +629,23 @@ def main(argv=None):
     except (ValueError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))
 
+    previous, previous_spend = [], Decimal(0)
+    if args.resume:
+        try:
+            saved, saved_models, saved_limit, previous_spend, _, saved_live, saved_requested = read_checkpoint(args.resume)
+            if (saved_live, saved_requested, saved_limit, public_models(saved_models)) != (
+                    args.live, args.runs, limit, public_models(settings)):
+                parser.error("Resume requires the same mode, sample size, models, prices and spending limit.")
+            if args.live and previous_spend >= limit:
+                parser.error("The checkpoint has already reached its spending limit.")
+            previous = [row for row in saved if row.status == "completed"]
+            print(f"Resuming with {len(previous)} completed samples and {previous_spend:.6f} USD already observed.")
+        except (OSError, ValueError, KeyError, TypeError, InvalidOperation):
+            parser.error("The checkpoint could not be read.")
+
     repeats = args.runs + WARMUP_RUNS
     print(f"{'Live' if args.live else 'Keyless practice'} benchmark with {args.runs} measured runs and "
-          f"{WARMUP_RUNS} warm-up per group. Expected model calls before retries or redos:")
+          f"{WARMUP_RUNS} warm-up per group. Expected full-run model calls before retries or redos:")
     for game, calls in EXPECTED_CALLS.items():
         config = settings[game]
         print(f"  {game}: {calls * repeats} ({config.provider}, {config.model}; "
@@ -641,7 +667,10 @@ def main(argv=None):
     tag = datetime.now(ARCADE_TZ).strftime("%Y%m%d_%H%M%S_%f")
     checkpoint = destination / f"benchmark_{tag}_{secrets.token_hex(4)}.json"
     print(f"Run checkpoint: {checkpoint}", flush=True)
-    readings, spend, issues = run_benchmark(settings, args.runs, limit, live=args.live, checkpoint=checkpoint)
+    readings, spend, issues = run_benchmark(
+        settings, args.runs, limit, live=args.live, checkpoint=checkpoint,
+        previous=previous, previous_spend=previous_spend,
+    )
     path, complete = write_report(readings, settings, limit, spend, issues, live=args.live, requested=args.runs)
     print(f"{'Complete' if complete else 'Partial'} report: {path}")
     return 0 if complete else 1
